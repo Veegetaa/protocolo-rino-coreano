@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Protocolo Facial</title>
+    
+    <!-- Fonte Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Ícones FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Paleta Premium Atualizada */
+            --bg-color: #FDFBFC; /* Off-white muito suave e quente */
+            --surface: #FFFFFF;
+            --pink-light: #FDF3F5;
+            --pink-medium: #F2D5DC;
+            --pink-dark: #C2748A;
+            --pink-gradient: linear-gradient(135deg, #FDF3F5 0%, #F5E1E6 100%);
+            --accent-gold: #D4AF37;
+            
+            --text-main: #2D2627; /* Chumbo elegante em vez de preto puro */
+            --text-muted: #8E8285;
+            
+            --shadow-sm: 0 4px 15px rgba(194, 116, 138, 0.05);
+            --shadow-md: 0 10px 30px rgba(194, 116, 138, 0.08);
+            --shadow-lg: 0 20px 40px rgba(194, 116, 138, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #E8E5E6; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container que simula a tela do celular */
+        #app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            max-height: 896px;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Efeito de brilho de fundo (Blur Orb) para dar ar premium */
+        #app-container::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(242, 213, 220, 0.4) 0%, rgba(253, 243, 245, 0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @media (min-width: 415px) {
+            #app-container {
+                height: 90vh;
+                border-radius: 40px;
+                overflow: hidden;
+                border: 8px solid #ffffff;
+            }
+        }
+
+        /* Área rolável das telas */
+        .view {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 24px;
+            padding-bottom: 110px; /* Espaço para o menu inferior */
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Animações de Entrada Premium */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* ----- TELA INÍCIO ----- */
+        .header-greeting {
+            font-size: 24px;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 32px;
+        }
+
+        .grid-2x2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            height: 190px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .card:active { 
+            transform: scale(0.96); 
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-img-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        .card:hover .card-img-bg {
+            transform: scale(1.05);
+        }
+
+        .card-horizontal {
+            background-color: var(--surface);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.3s;
+            overflow: hidden;
+            height: 130px; /* Altura ideal para o banner horizontal */
+        }
+
+        .card-horizontal:active { transform: scale(0.98); }
+        
+        .card-horizontal img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .motivational-card {
+            background: var(--pink-gradient);
+            border-radius: 24px;
+            padding: 28px 24px;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+        }
+
+        /* Elemento decorativo na mensagem motivacional */
+        .motivational-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .motivational-card i.fa-sparkles {
+            color: var(--pink-dark);
+            font-size: 28px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 2px 4px rgba(194, 116, 138, 0.3));
+        }
+
+        .motivational-card h3 {
+            color: var(--pink-dark);
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .motivational-card p {
+            font-size: 13px;
+            color: var(--text-main);
+            opacity: 0.85;
+            line-height: 1.6;
+        }
+
+        /* ----- TELA CONTEÚDO ----- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            color: var(--text-main);
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .list-card {
+            display: flex;
+            background-color: var(--surface);
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 16px;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.3s ease;
+        }
+
+        .list-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .list-card-img-wrapper {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            margin-right: 16px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .list-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 28px;
+            height: 28px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(2px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--pink-dark);
+            font-size: 10px;
+            padding-left: 2px;
+        }
+
+        .list-card-info {
+            flex: 1;
+        }
+
+        .list-card-info h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--pink-dark);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .list-card-info h3 {
+            font-size: 16px;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .duration-tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-color);
+            padding: 4px 8px;
+            border-radius: 20px;
+            gap: 4px;
+        }
+
+        .list-card-arrow {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--pink-light);
+            color: var(--pink-dark);
+            border-radius: 50%;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+        .list-card:hover .list-card-arrow {
+            background: var(--pink-medium);
+            color: var(--white);
+        }
+
+        /* ----- TELA BÔNUS ----- */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 70vh;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--pink-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--pink-dark);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .empty-state h3 {
+            color: var(--text-main);
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            line-height: 1.4;
+        }
+        
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* ----- TELA DETALHE ----- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-top: 8px;
+        }
+
+        .btn-back {
+            background: var(--surface);
+            border: 1px solid rgba(0,0,0,0.05);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s;
+        }
+
+        .btn-back:active {
+            transform: scale(0.9);
+        }
+
+        .detail-title {
+            font-size: 24px;
+            color: var(--text-main);
+            font-weight: 700;
+            margin-bottom: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .video-wrapper {
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+            background-color: #000;
+            position: relative;
+        }
+
+        .detail-text {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.7;
+            margin-bottom: 32px;
+            opacity: 0.9;
+        }
+
+        .section-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-title-icon {
+            color: var(--pink-dark);
+            font-size: 18px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: var(--text-main);
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .steps-list {
+            list-style: none;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        /* Linha conectando os passos */
+        .steps-list::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 10px;
+            bottom: 30px;
+            width: 2px;
+            background: var(--pink-light);
+            z-index: 0;
+        }
+
+        .steps-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            background-color: var(--pink-dark);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-right: 16px;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 6px var(--bg-color);
+        }
+
+        .step-text {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: 4px;
+        }
+
+        .benefits-card {
+            background: var(--pink-gradient);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .benefits-card h4 {
+            color: var(--pink-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .benefits-list {
+            list-style: none;
+        }
+
+        .benefits-list li {
+            display: flex;
+            align-items: flex-start;
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            line-height: 1.5;
+            opacity: 0.9;
+        }
+
+        .benefits-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .benefits-list li i {
+            color: var(--white);
+            background: var(--pink-dark);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            margin-right: 12px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(194, 116, 138, 0.4);
+        }
+
+        /* ----- MENU INFERIOR ----- */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 85px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.04);
+            border-radius: 30px 30px 0 0;
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 10;
+            border-top: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 70px;
+            height: 56px;
+            border-radius: 16px;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 6px;
+            transition: transform 0.3s ease;
+        }
+
+        /* Estilo iOS Premium para aba ativa */
+        .nav-item.active {
+            color: var(--pink-dark);
+            background: var(--pink-light);
+        }
+        
+        .nav-item.active i {
+            transform: scale(1.1);
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <!-- TELA INÍCIO -->
+    <div id="view-inicio" class="view active">
+        <div class="animate-fade-up">
+            <h1 class="header-greeting">Olá! ✨</h1>
+            <p class="header-title">Acesse seus conteúdos do protocolo</p>
+        </div>
+
+        <div class="grid-2x2">
+            <!-- Card 1 (Clicável) -->
+            <div class="card animate-fade-up delay-1" onclick="navigateTo('view-detalhe')">
+                <img src="https://formuladaresposta.online/nariz/imagens/aula1.webp" class="card-img-bg" alt="Semana 1">
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card animate-fade-up delay-1" onclick="navigateTo('view-bonus')">
+                <img src="https://formuladaresposta.online/nariz/imagens/aula2.webp" class="card-img-bg" alt="Semana 2">
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card animate-fade-up delay-2" onclick="navigateTo('view-bonus')">
+                <img src="https://formuladaresposta.online/nariz/imagens/aula3.webp" class="card-img-bg" alt="Semana 3">
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card animate-fade-up delay-2" onclick="navigateTo('view-bonus')">
+                <img src="https://formuladaresposta.online/nariz/imagens/b1.webp" class="card-img-bg" alt="Bônus 1">
+            </div>
+        </div>
+
+        <div class="card-horizontal animate-fade-up delay-3" onclick="navigateTo('view-bonus')">
+            <img src="https://formuladaresposta.online/nariz/imagens/b2.webp" alt="Bônus 2">
+        </div>
+
+        <div class="motivational-card animate-fade-up delay-4">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <h3>Você está no caminho certo</h3>
+            <p>A constância é o que transforma. Continue com a sua rotina e confie no processo. Pequenos movimentos, grandes resultados na harmonia do seu rosto.</p>
+        </div>
+    </div>
+
+    <!-- TELA CONTEÚDO -->
+    <div id="view-conteudo" class="view">
+        <div class="section-header animate-fade-up">
+            <h2>Sua Jornada</h2>
+            <p style="color: var(--pink-dark); font-size: 13px; font-weight: 500;">3 Aulas</p>
+        </div>
+        
+        <div class="list-card animate-fade-up delay-1" onclick="navigateTo('view-detalhe')">
+            <div class="list-card-img-wrapper">
+                <img src="https://formuladaresposta.online/nariz/imagens/aula1.webp" alt="Exercício 1">
+                <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="list-card-info">
+                <h4>Semana 1</h4>
+                <h3>Deslizamento Central</h3>
+                <div class="duration-tag"><i class="fa-regular fa-clock"></i> 5 min</div>
+            </div>
+            <div class="list-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+
+        <div class="list-card animate-fade-up delay-2" onclick="navigateTo('view-bonus')">
+            <div class="list-card-img-wrapper">
+                <img src="https://formuladaresposta.online/nariz/imagens/aula2.webp" alt="Exercício 2">
+                <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="list-card-info">
+                <h4>Semana 2</h4>
+                <h3>Ativação Facial</h3>
+                <div class="duration-tag"><i class="fa-regular fa-clock"></i> 8 min</div>
+            </div>
+            <div class="list-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+
+        <div class="list-card animate-fade-up delay-3" onclick="navigateTo('view-bonus')">
+            <div class="list-card-img-wrapper">
+                <img src="https://formuladaresposta.online/nariz/imagens/aula3.webp" alt="Exercício 3">
+                <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="list-card-info">
+                <h4>Semana 3</h4>
+                <h3>Harmonia e Finalização</h3>
+                <div class="duration-tag"><i class="fa-regular fa-clock"></i> 6 min</div>
+            </div>
+            <div class="list-card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+    </div>
+
+    <!-- TELA BÔNUS -->
+    <div id="view-bonus" class="view">
+        <div class="empty-state animate-fade-up">
+            <div class="empty-icon">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <h3>Preparando surpresas<br>para você</h3>
+            <p>Estamos atualizando o conteúdo. <br>Volte em breve!</p>
+        </div>
+    </div>
+
+    <!-- TELA DETALHE (Semana 1) -->
+    <div id="view-detalhe" class="view">
+        <div class="top-bar animate-fade-up">
+            <button class="btn-back" onclick="goBack()">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+
+        <h1 class="detail-title animate-fade-up delay-1">Semana 1: Ativação</h1>
+
+        <div class="video-wrapper animate-fade-up delay-2">
+            <video width="100%" controls style="display: block;">
+                <source src="https://vqdsejhsdlvbtraegkst.supabase.co/storage/v1/object/public/videos/ef3f9f0b-6106-4297-8b18-590c72c1444a/aebf51ab-f33b-41fa-8452-e97aa72de587.mp4" type="video/mp4">
+                O seu navegador não suporta a reprodução de vídeo.
+            </video>
+        </div>
+
+        <p class="detail-text animate-fade-up delay-3">
+            Comece utilizando um creme hidratante da sua preferência.<br><br>
+            Todos os exercícios podem ser feitos de 10 a 15 vezes, com uma leve pressão. Se estiver a doer muito, pare de fazer. E no outro dia ou outro horário faça com menos pressão.<br><br>
+            Faça todo o processo de 1 a 2 vezes, não passe disso. A primeira semana é somente ativação para as camadas se irem habituando, mas pode acontecer de ver uma diferença a partir do terceiro dia.
+        </p>
+
+        <div class="section-title-wrapper animate-fade-up delay-3">
+            <i class="fa-solid fa-hands-bubbles section-title-icon"></i>
+            <h3 class="section-title">Como fazer</h3>
+        </div>
+        
+        <ul class="steps-list animate-fade-up delay-4">
+            <li>
+                <div class="step-number">1</div>
+                <span class="step-text">Aplique um creme hidratante da sua preferência para facilitar o deslizamento.</span>
+            </li>
+            <li>
+                <div class="step-number">2</div>
+                <span class="step-text">Faça movimentos suaves, mantendo uma leve pressão contínua.</span>
+            </li>
+            <li>
+                <div class="step-number">3</div>
+                <span class="step-text">Repita cada exercício entre 10 a 15 vezes com calma.</span>
+            </li>
+            <li>
+                <div class="step-number">4</div>
+                <span class="step-text">Realize o processo inteiro de 1 a 2 vezes por dia.</span>
+            </li>
+            <li>
+                <div class="step-number">5</div>
+                <span class="step-text">Caso sinta dor, reduza a pressão imediatamente ou pause o exercício.</span>
+            </li>
+        </ul>
+
+        <div class="benefits-card animate-fade-up delay-4">
+            <h4><i class="fa-solid fa-sparkles"></i> Benefícios da Ativação</h4>
+            <ul class="benefits-list">
+                <li><i class="fa-solid fa-check"></i> Ajuda na ativação profunda das camadas faciais.</li>
+                <li><i class="fa-solid fa-check"></i> Prepara o rosto para as próximas semanas do protocolo.</li>
+                <li><i class="fa-solid fa-check"></i> Estimula a consciência facial e relaxamento.</li>
+                <li><i class="fa-solid fa-check"></i> Contribui para uma aparência mais descansada e leve.</li>
+                <li><i class="fa-solid fa-check"></i> Ajuda a criar constância na sua rotina de autocuidado.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- MENU INFERIOR FIXO -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <a class="nav-item active" id="nav-inicio" onclick="navigateTo('view-inicio')">
+            <i class="fa-solid fa-house"></i>
+            <span>Início</span>
+        </a>
+        <a class="nav-item" id="nav-conteudo" onclick="navigateTo('view-conteudo')">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Conteúdo</span>
+        </a>
+        <a class="nav-item" id="nav-bonus" onclick="navigateTo('view-bonus')">
+            <i class="fa-solid fa-gift"></i>
+            <span>Bônus</span>
+        </a>
+    </nav>
+
+</div>
+
+<script>
+    let historyStack = ['view-inicio'];
+
+    function navigateTo(viewId) {
+        // Remove a classe ativa das views e recarrega animações
+        document.querySelectorAll('.view').forEach(view => {
+            view.classList.remove('active');
+            // Hack para reiniciar animações CSS
+            const elements = view.querySelectorAll('.animate-fade-up');
+            elements.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; /* trigger reflow */
+                el.style.animation = null; 
+            });
+        });
+
+        const targetView = document.getElementById(viewId);
+        targetView.classList.add('active');
+        targetView.scrollTop = 0;
+
+        if (historyStack[historyStack.length - 1] !== viewId) {
+            historyStack.push(viewId);
+        }
+
+        const bottomNav = document.getElementById('bottom-nav');
+        
+        if (viewId === 'view-detalhe') {
+            bottomNav.style.display = 'none';
+            document.querySelector('#app-container').style.paddingBottom = '0';
+        } else {
+            bottomNav.style.display = 'flex';
+            document.querySelector('#app-container').style.paddingBottom = '0'; // reset
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if(viewId === 'view-inicio') document.getElementById('nav-inicio').classList.add('active');
+            if(viewId === 'view-conteudo') document.getElementById('nav-conteudo').classList.add('active');
+            if(viewId === 'view-bonus') document.getElementById('nav-bonus').classList.add('active');
+        }
+    }
+
+    function goBack() {
+        if (historyStack.length > 1) {
+            historyStack.pop(); 
+            const previousView = historyStack[historyStack.length - 1]; 
+            navigateTo(previousView);
+            historyStack.pop(); 
+        } else {
+            navigateTo('view-inicio');
+        }
+    }
+</script>
+
+</body>
+</html>
